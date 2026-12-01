@@ -1,0 +1,30 @@
+name: BuildWebsite
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  fetch-data:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Create or Update Log
+        run: |
+          echo "Workflow build website at $(date -u) ($GITHUB_REF_NAME)" >> log.txt
+
+      - name: Configure Git
+        run: |
+          git config --global user.name "YD[agent]"
+          git config --global user.email "yd960528@gmail.com"
+
+      - name: Commit and Push changes
+        run: |
+          git add log.txt
+          git commit -m "Build website [skip ci]"
+          git push -f
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
