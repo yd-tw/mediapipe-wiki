@@ -1,4 +1,5 @@
 import {
+  DeleteObjectCommand,
   HeadObjectCommand,
   PutObjectCommand,
   S3Client,
@@ -29,7 +30,18 @@ export async function objectExists(key: string) {
       new HeadObjectCommand({ Bucket: process.env.R2_BUCKET!, Key: key }),
     );
     return true;
-  } catch {
-    return false; // 先簡化；之後可只對「找不到」回 false，其他錯誤往外丟
+  } catch (e) {
+    if (e instanceof Error && e.name === "NotFound") return false;
+    throw e;
   }
+}
+
+export async function deleteObject(key: string) {
+  await r2.send(
+    new DeleteObjectCommand({ Bucket: process.env.R2_BUCKET!, Key: key }),
+  );
+}
+
+export function getPublicUrl(key: string) {
+  return `${process.env.R2_PUBLIC_URL!.replace(/\/$/, "")}/${key}`;
 }
