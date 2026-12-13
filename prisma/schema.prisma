@@ -19,6 +19,7 @@ model User {
   updatedAt     DateTime
   sessions      Session[]
   accounts      Account[]
+  videos    Video[]
 
   @@unique([email])
   @@map("user")
@@ -67,4 +68,15 @@ model Verification {
   updatedAt  DateTime?
 
   @@map("verification")
+}
+
+model Video{
+  id        String @id @default(cuid())
+  title     String
+  userId    String
+  videoKey  String @unique
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+  @@map("video")
 }
