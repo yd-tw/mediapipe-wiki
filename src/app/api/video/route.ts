@@ -4,8 +4,6 @@ import prisma from "@/lib/prisma";
 import { getPublicUrl, objectExists } from "@/lib/r2";
 import { headers } from "next/headers";
 
-export const dynamic = "force-dynamic";
-
 export async function POST(request: Request) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) {
