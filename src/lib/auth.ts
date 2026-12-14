@@ -6,7 +6,7 @@ import pkg from "@/../package.json";
 
 export const auth = betterAuth({
   baseURL: {
-    allowedHosts: ["localhost:3000", "*.vercel.app", "tsw.codecat.tw"],
+    allowedHosts: ["localhost:3000", "*.vercel.app", "mediapipe-wiki.ydtw.net"],
     protocol: process.env.NODE_ENV === "development" ? "http" : "https",
   },
   database: prismaAdapter(prisma, {
