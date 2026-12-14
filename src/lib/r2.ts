@@ -13,6 +13,9 @@ export const r2 = new S3Client({
     accessKeyId: process.env.R2_ACCESS_KEY_ID!,
     secretAccessKey: process.env.R2_SECRET_ACCESS_KEY!,
   },
+  // 新版 SDK 預設會在 presigned URL 加上空內容的 checksum，導致實際上傳被 R2 拒絕
+  requestChecksumCalculation: "WHEN_REQUIRED",
+  responseChecksumValidation: "WHEN_REQUIRED",
 });
 
 export async function createUploadUrl(key: string) {
