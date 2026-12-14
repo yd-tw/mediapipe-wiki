@@ -1,4 +1,4 @@
-"use client"; // MediaPipe 只能在瀏覽器跑，必須是 client component
+"use client";
 
 import { useEffect, useRef, useState } from "react";
 import {
@@ -10,17 +10,17 @@ import {
 type Props =
   | {
       mode: "camera"; // 即時鏡頭（/record）
-      // 鏡頭串流開好/關閉時通知外層（錄影頁拿去錄製用）
+      // 通知錄影頁拿去錄
       onStreamReady?: (stream: MediaStream | null) => void;
     }
   | { mode: "file"; src: string }; // 上傳影片（/video/[id]）
 
 const WASM_URL =
-  "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"; // ← 對齊 package.json 版號
+  "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"; // 版號要跟 package.json 一致
 const MODEL_URL =
   "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
 
-// 配色主題：值會直接傳給 DrawingUtils 的 color / fillColor
+// 配色
 const THEMES = {
   green: { label: "經典綠線紅點", connector: "#22c55e", landmark: "#ef4444" },
   mono: { label: "白線黑點", connector: "#ffffff", landmark: "#111111" },
@@ -29,8 +29,7 @@ const THEMES = {
 } as const;
 type ThemeName = keyof typeof THEMES;
 
-// 五根手指與其指尖 landmark 編號（4 拇指 / 8 食指 / 12 中指 / 16 無名指 / 20 小指）
-// 同指連線：同一根手指的指尖，跨兩隻手連起來
+// 指尖編號：拇4 食8 中12 無名16 小20（同指跨手連）
 const FINGER_DEFS = [
   { key: "thumb", label: "拇指", tip: 4 },
   { key: "index", label: "食指", tip: 8 },
@@ -40,8 +39,7 @@ const FINGER_DEFS = [
 ] as const;
 type FingerKey = (typeof FINGER_DEFS)[number]["key"];
 
-// 只用相機原生最高解析度 1920×1080（16:9）：不選單、不裁切、無縮放比例轉換。
-// ideal 表示偏好：其他相機若不支援，瀏覽器自動給最接近的模式。
+// 只用原生 1080p，其他相機用 ideal 讓瀏覽器挑最接近的
 const FULL_HD_CONSTRAINTS: MediaStreamConstraints = {
   video: { width: { ideal: 1920 }, height: { ideal: 1080 } },
 };
@@ -51,8 +49,8 @@ export function HandSkeletonOverlay(props: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [streamInfo, setStreamInfo] = useState(""); // 實際串流解析度（診斷裁切用）
-  // 特效選項（面板控制，透過 ref 傳進 rAF 迴圈，切換不用重建模型）
+  const [streamInfo, setStreamInfo] = useState("");
+  // 迴圈在 effect 裡讀不到新 state，所以選項另外存一份在 ref
   const [showSkeleton, setShowSkeleton] = useState(true);
   const [fingersOn, setFingersOn] = useState<Record<FingerKey, boolean>>({
     thumb: false,
@@ -63,9 +61,9 @@ export function HandSkeletonOverlay(props: Props) {
   });
   const [themeName, setThemeName] = useState<ThemeName>("green");
   const [linkColor, setLinkColor] = useState("#ffffff");
-  // 畫面比例：auto 跟隨原始；其餘以 object-contain 完整置入（不裁切，骨架仍對齊）
+  // auto=跟隨原始比例，其他比例用 contain 置中
   const [aspect, setAspect] = useState<"auto" | "16:9" | "4:3" | "1:1">("auto");
-  // 控制面板：只有細項多的類別可展開（null = 全部收合）；顯示骨架本身是開關，不做展開頁
+  // 哪一區展開，null=都收起
   const [openSection, setOpenSection] = useState<"links" | "aspect" | null>(null);
   const optionsRef = useRef({
     showSkeleton: true,
@@ -118,10 +116,10 @@ export function HandSkeletonOverlay(props: Props) {
 
         const loop = () => {
           if (cancelled) return;
-          // 幀沒變就跳過；timestamp 必須嚴格遞增，否則 MediaPipe 會丟例外
+          // 時間戳要一直變大，不然後面會 throw
           if (video.readyState >= 2 && video.currentTime !== lastVideoTime) {
             lastVideoTime = video.currentTime;
-            // canvas 對齊影片解析度，DrawingUtils 用正規化座標自動換算
+            // 畫布跟影片同尺寸才畫得準
             if (canvas.width !== video.videoWidth) {
               canvas.width = video.videoWidth;
               canvas.height = video.videoHeight;
@@ -152,7 +150,7 @@ export function HandSkeletonOverlay(props: Props) {
                   });
                 }
               }
-              // 同指連線：雙手都在時，把勾選手指的指尖跨手連起來（同指尖對同指尖）
+              // 雙手都有時，勾哪根就連哪根指尖
               if (anyFinger && result.landmarks.length === 2) {
                 const [handA, handB] = result.landmarks;
                 const P = (p: { x: number; y: number }) =>
@@ -181,7 +179,7 @@ export function HandSkeletonOverlay(props: Props) {
         };
         loop();
       } catch (e) {
-        // GPU delegate 在部分瀏覽器（如 Safari）會失敗，正式版這裡改成 fallback 到 CPU 重試一次
+        // TODO: GPU 不行時 fallback CPU（Safari 要測）
         setError(e instanceof Error ? e.message : String(e));
       }
     })();
@@ -199,8 +197,7 @@ export function HandSkeletonOverlay(props: Props) {
 
   return (
     <div>
-      {/* video + canvas 包在同一層：canvas inset-0 才只對齊畫面、不含下方面板。
-          有固定比例時容器高度由 aspect-ratio 決定，video/canvas 都用 object-contain 完整置入（不裁切） */}
+      {/* 面板放這層外面，不然 canvas 會被面板高度拉長 */}
       <div
         className="relative bg-black"
         style={aspect === "auto" ? undefined : { aspectRatio: aspect.replace(":", " / ") }}
@@ -222,7 +219,7 @@ export function HandSkeletonOverlay(props: Props) {
       </div>
       {!ready && !error && <p>模型載入中…</p>}
       {error && <p className="text-destructive">初始化失敗：{error}</p>}
-      {/* 控制面板：第一排常駐（顯示骨架直接勾選、配色直接選），細項多的類別才展開 */}
+      {/* 細項多的才展開 */}
       <div className="border-input bg-card mt-3 rounded-xl border p-3">
         <p className="mb-2 text-sm font-medium">控制面板</p>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">

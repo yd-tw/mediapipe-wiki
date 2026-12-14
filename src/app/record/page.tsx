@@ -1,11 +1,10 @@
-// src/app/record/page.tsx
 "use client";
 
 import { useEffect, useRef, useState } from "react";
 import { HandSkeletonOverlay } from "@/components/hand-skeleton-overlay";
 import { Button } from "@/components/ui/button";
 
-// 依序挑瀏覽器支援的錄影格式：Chrome 是 webm，Safari 是 mp4
+// Chrome 錄 webm、Safari 錄 mp4，挑一個支援的
 const MIME_CANDIDATES = ['video/webm;codecs="vp9"', "video/webm", "video/mp4"];
 
 export default function RecordPage() {
@@ -14,10 +13,9 @@ export default function RecordPage() {
   const chunksRef = useRef<BlobPart[]>([]);
   const [recording, setRecording] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [fileExt, setFileExt] = useState("webm"); // 實際錄到的格式（Safari 是 mp4）
+  const [fileExt, setFileExt] = useState("webm");
   const [seconds, setSeconds] = useState(0);
 
-  // 錄影計時（每秒 +1，停止歸零）
   useEffect(() => {
     if (!recording) return;
     setSeconds(0);
