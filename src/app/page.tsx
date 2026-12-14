@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { cacheLife } from "next/cache";
-import { ArrowRight,} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { UserNav } from "@/components/user-nav";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-
 
 async function CurrentYear() {
   "use cache";
@@ -31,9 +30,7 @@ export default function Home() {
           <h1 className="max-w-2xl text-4xl">
             一起整理 <span className="text-primary">MediaPipe</span> 的實戰筆記
           </h1>
-          <p>
-            從手勢、臉部到姿態估計，收錄範例、參數說明與踩坑紀錄。
-          </p>
+          <p>從手勢、臉部到姿態估計，收錄範例、參數說明與踩坑紀錄。</p>
           <div className="flex gap-3">
             <Link href="/login" className={buttonVariants({ size: "lg" })}>
               開始使用

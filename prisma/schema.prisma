@@ -1,12 +1,10 @@
 generator client {
-  provider        = "prisma-client"
-  output          = "../src/generated/prisma"
-  previewFeatures = ["postgresqlExtensions"]
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
 }
 
 datasource db {
-  provider   = "postgresql"
-  extensions = [pgvector(map: "vector")]
+  provider = "postgresql"
 }
 
 model User {
@@ -19,6 +17,9 @@ model User {
   updatedAt     DateTime
   sessions      Session[]
   accounts      Account[]
+  videos        Video[]
+
+  role String
 
   @@unique([email])
   @@map("user")
@@ -37,6 +38,7 @@ model Session {
 
   @@unique([token])
   @@map("session")
+  @@index([userId])
 }
 
 model Account {
@@ -56,6 +58,7 @@ model Account {
   updatedAt             DateTime
 
   @@map("account")
+  @@index([userId])
 }
 
 model Verification {
@@ -67,4 +70,17 @@ model Verification {
   updatedAt  DateTime?
 
   @@map("verification")
+  @@index([identifier])
+}
+
+model Video {
+  id        String   @id @default(cuid())
+  title     String
+  userId    String
+  videoKey  String   @unique
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("video")
 }
