@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { LogOut } from "lucide-react";
+import { LogOut, Upload } from "lucide-react";
 
 import { signOut, useSession } from "@/lib/auth-client";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -26,6 +26,13 @@ export function UserNav() {
 
   return (
     <div className="flex items-center gap-2">
+      <Link
+        href="/upload"
+        className={buttonVariants({ size: "sm", variant: "outline" })}
+      >
+        <Upload data-icon="inline-start" />
+        上傳
+      </Link>
       <Avatar>
         {image && <AvatarImage src={image} alt={name} />}
         <AvatarFallback>{name.slice(0, 1).toUpperCase()}</AvatarFallback>
