@@ -207,6 +207,7 @@ export function HandSkeletonOverlay(props: Props) {
           ref={videoRef}
           playsInline
           muted
+          crossOrigin="anonymous"
           controls={props.mode === "file"}
           className={
             aspect === "auto"
