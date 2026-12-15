@@ -31,8 +31,13 @@ export default function RecordPage() {
   function startRecording() {
     const stream = streamRef.current;
     if (!stream || recorderRef.current?.state === "recording") return;
-    const mimeType = MIME_CANDIDATES.find((m) => MediaRecorder.isTypeSupported(m));
-    const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+    const mimeType = MIME_CANDIDATES.find((m) =>
+      MediaRecorder.isTypeSupported(m),
+    );
+    const recorder = new MediaRecorder(
+      stream,
+      mimeType ? { mimeType } : undefined,
+    );
     chunksRef.current = [];
     recorder.ondataavailable = (e) => {
       if (e.data.size > 0) chunksRef.current.push(e.data);
@@ -83,7 +88,12 @@ export default function RecordPage() {
       {previewUrl && (
         <div className="mt-4">
           <p className="mb-2 text-sm font-medium">錄影預覽</p>
-          <video src={previewUrl} controls playsInline className="w-full rounded-lg" />
+          <video
+            src={previewUrl}
+            controls
+            playsInline
+            className="w-full rounded-lg"
+          />
           <div className="mt-2 flex gap-2">
             <a
               href={previewUrl}

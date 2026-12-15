@@ -64,19 +64,29 @@ export function HandSkeletonOverlay(props: Props) {
   // auto=跟隨原始比例，其他比例用 contain 置中
   const [aspect, setAspect] = useState<"auto" | "16:9" | "4:3" | "1:1">("auto");
   // 哪一區展開，null=都收起
-  const [openSection, setOpenSection] = useState<"links" | "aspect" | null>(null);
+  const [openSection, setOpenSection] = useState<"links" | "aspect" | null>(
+    null,
+  );
   const optionsRef = useRef({
     showSkeleton: true,
-    fingers: { thumb: false, index: true, middle: true, ring: false, pinky: false } as Record<FingerKey, boolean>,
+    fingers: {
+      thumb: false,
+      index: true,
+      middle: true,
+      ring: false,
+      pinky: false,
+    } as Record<FingerKey, boolean>,
     themeName: "green" as ThemeName,
     linkColor: "#ffffff",
   });
   useEffect(() => {
-    optionsRef.current = { showSkeleton, fingers: fingersOn, themeName, linkColor };
+    optionsRef.current = {
+      showSkeleton,
+      fingers: fingersOn,
+      themeName,
+      linkColor,
+    };
   }, [showSkeleton, fingersOn, themeName, linkColor]);
-
-  
-
 
   useEffect(() => {
     let landmarker: HandLandmarker | undefined;
@@ -105,15 +115,16 @@ export function HandSkeletonOverlay(props: Props) {
         const drawing = new DrawingUtils(ctx);
 
         if (props.mode === "camera") {
-          const stream = await navigator.mediaDevices.getUserMedia(FULL_HD_CONSTRAINTS);
+          const stream =
+            await navigator.mediaDevices.getUserMedia(FULL_HD_CONSTRAINTS);
           video.srcObject = stream;
-          if (props.mode === "camera") props.onStreamReady?.(canvas.captureStream(30));
+          if (props.mode === "camera")
+            props.onStreamReady?.(canvas.captureStream(30));
         } else {
           video.src = props.src;
         }
         await video.play();
         setReady(true);
-        
 
         const loop = () => {
           if (cancelled) return;
@@ -141,10 +152,14 @@ export function HandSkeletonOverlay(props: Props) {
               ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
               if (opts.showSkeleton) {
                 for (const landmarks of result.landmarks) {
-                  drawing.drawConnectors(landmarks, HandLandmarker.HAND_CONNECTIONS, {
-                    color: theme.connector,
-                    lineWidth: 4,
-                  });
+                  drawing.drawConnectors(
+                    landmarks,
+                    HandLandmarker.HAND_CONNECTIONS,
+                    {
+                      color: theme.connector,
+                      lineWidth: 4,
+                    },
+                  );
                   drawing.drawLandmarks(landmarks, {
                     color: theme.landmark,
                     radius: 6,
@@ -166,7 +181,10 @@ export function HandSkeletonOverlay(props: Props) {
                   ctx.strokeStyle = opts.linkColor;
                   ctx.lineWidth = 3;
                   ctx.stroke();
-                  for (const [x, y] of [[x1, y1], [x2, y2]] as const) {
+                  for (const [x, y] of [
+                    [x1, y1],
+                    [x2, y2],
+                  ] as const) {
                     ctx.beginPath();
                     ctx.arc(x, y, 8, 0, Math.PI * 2);
                     ctx.fillStyle = "#ef4444";
@@ -201,7 +219,11 @@ export function HandSkeletonOverlay(props: Props) {
       {/* 面板放這層外面，不然 canvas 會被面板高度拉長 */}
       <div
         className="relative bg-black"
-        style={aspect === "auto" ? undefined : { aspectRatio: aspect.replace(":", " / ") }}
+        style={
+          aspect === "auto"
+            ? undefined
+            : { aspectRatio: aspect.replace(":", " / ") }
+        }
       >
         <video
           ref={videoRef}
@@ -252,7 +274,9 @@ export function HandSkeletonOverlay(props: Props) {
           <button
             type="button"
             aria-expanded={openSection === "links"}
-            onClick={() => setOpenSection(openSection === "links" ? null : "links")}
+            onClick={() =>
+              setOpenSection(openSection === "links" ? null : "links")
+            }
             className={
               openSection === "links"
                 ? "bg-primary text-primary-foreground rounded-lg px-3 py-1.5"
@@ -264,7 +288,9 @@ export function HandSkeletonOverlay(props: Props) {
           <button
             type="button"
             aria-expanded={openSection === "aspect"}
-            onClick={() => setOpenSection(openSection === "aspect" ? null : "aspect")}
+            onClick={() =>
+              setOpenSection(openSection === "aspect" ? null : "aspect")
+            }
             className={
               openSection === "aspect"
                 ? "bg-primary text-primary-foreground rounded-lg px-3 py-1.5"
@@ -280,13 +306,19 @@ export function HandSkeletonOverlay(props: Props) {
             <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span>同指連線：</span>
               {FINGER_DEFS.map((f) => (
-                <label key={f.key} className="flex cursor-pointer items-center gap-1.5">
+                <label
+                  key={f.key}
+                  className="flex cursor-pointer items-center gap-1.5"
+                >
                   <input
                     type="checkbox"
                     className="size-4"
                     checked={fingersOn[f.key]}
                     onChange={(e) =>
-                      setFingersOn((prev) => ({ ...prev, [f.key]: e.target.checked }))
+                      setFingersOn((prev) => ({
+                        ...prev,
+                        [f.key]: e.target.checked,
+                      }))
                     }
                   />
                   {f.label}
@@ -307,7 +339,9 @@ export function HandSkeletonOverlay(props: Props) {
                 <option value="#111111">黑色</option>
               </select>
             </label>
-            <span className="text-muted-foreground text-xs">雙手都入鏡時才會連線</span>
+            <span className="text-muted-foreground text-xs">
+              雙手都入鏡時才會連線
+            </span>
           </div>
         )}
 
