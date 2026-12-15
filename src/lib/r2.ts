@@ -46,5 +46,5 @@ export async function deleteObject(key: string) {
 }
 
 export function getPublicUrl(key: string) {
-  return `${process.env.R2_PUBLIC_URL!.replace(/\/$/, "")}/${key}`;
+  return `${process.env.R2_PUBLIC_BASE_URL!.replace(/\/$/, "")}/${key}`;
 }
