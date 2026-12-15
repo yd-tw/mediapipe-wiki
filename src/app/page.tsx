@@ -1,15 +1,50 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { cacheLife } from "next/cache";
+import { connection } from "next/server";
 import { ArrowRight } from "lucide-react";
 import { UserNav } from "@/components/user-nav";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { ProjectCard } from "@/components/project-card";
+import { getProjects } from "@/lib/projects";
 
 async function CurrentYear() {
   "use cache";
   cacheLife("days");
   return new Date().getFullYear();
+}
+
+async function ProjectList() {
+  await connection();
+  const projects = await getProjects();
+
+  if (projects.length === 0) {
+    return (
+      <p className="text-muted-foreground py-12 text-center">
+        目前還沒有專案，登入後成為第一個分享的人吧！
+      </p>
+    );
+  }
+
+  return (
+    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {projects.map((project) => (
+        <ProjectCard key={project.id} project={project} />
+      ))}
+    </div>
+  );
+}
+
+function ProjectListSkeleton() {
+  return (
+    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {Array.from({ length: 3 }, (_, i) => (
+        <div key={i} className="bg-muted h-64 animate-pulse rounded-xl" />
+      ))}
+    </div>
+  );
 }
 
 export default function Home() {
@@ -45,6 +80,13 @@ export default function Home() {
               官方文件
             </a>
           </div>
+        </section>
+
+        <section className="flex flex-col gap-6">
+          <h2 className="text-2xl font-semibold">最新專案</h2>
+          <Suspense fallback={<ProjectListSkeleton />}>
+            <ProjectList />
+          </Suspense>
         </section>
       </main>
 

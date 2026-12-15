@@ -19,7 +19,7 @@ model User {
   accounts      Account[]
   videos        Video[]
 
-  role String
+  role String @default("user")
 
   @@unique([email])
   @@map("user")
