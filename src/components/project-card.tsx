@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import type { Project } from "@/lib/projects";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -9,7 +11,7 @@ import {
 } from "@/components/ui/card";
 
 export function ProjectCard({ project }: { project: Project }) {
-  const { title, videoUrl, createdAt, user } = project;
+  const { id, title, videoUrl, createdAt, user } = project;
 
   return (
     <Card className="overflow-hidden pt-0">
@@ -20,7 +22,11 @@ export function ProjectCard({ project }: { project: Project }) {
         className="bg-muted aspect-video w-full"
       />
       <CardHeader>
-        <CardTitle className="line-clamp-1">{title}</CardTitle>
+        <CardTitle className="line-clamp-1">
+          <Link href={`/video/${id}`} className="hover:underline">
+            {title}
+          </Link>
+        </CardTitle>
         <CardDescription>
           {createdAt.toLocaleDateString("zh-TW")}
         </CardDescription>

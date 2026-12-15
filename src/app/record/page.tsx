@@ -18,7 +18,6 @@ export default function RecordPage() {
 
   useEffect(() => {
     if (!recording) return;
-    setSeconds(0);
     const id = setInterval(() => setSeconds((s) => s + 1), 1000);
     return () => clearInterval(id);
   }, [recording]);
@@ -48,6 +47,7 @@ export default function RecordPage() {
     recorder.start(250);
     recorderRef.current = recorder;
     setPreviewUrl(null);
+    setSeconds(0);
     setRecording(true);
   }
 
@@ -76,7 +76,7 @@ export default function RecordPage() {
           </Button>
         )}
         <span className="text-muted-foreground text-xs">
-          錄到的是原始鏡頭畫面（不含骨架）；播放頁可再疊骨架。上傳功能待接 R2。
+          錄到的是原始鏡頭畫面（不含骨架）；下載後可到上傳頁分享，播放頁會再疊上骨架。
         </span>
       </div>
 

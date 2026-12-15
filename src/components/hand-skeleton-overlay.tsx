@@ -84,6 +84,7 @@ export function HandSkeletonOverlay(props: Props) {
     let cancelled = false;
     let lastVideoTime = -1;
     let lastTs = 0;
+    const videoEl = videoRef.current;
 
     (async () => {
       try {
@@ -98,7 +99,7 @@ export function HandSkeletonOverlay(props: Props) {
         });
         if (cancelled) return;
 
-        const video = videoRef.current!;
+        const video = videoEl!;
         const canvas = canvasRef.current!;
         const ctx = canvas.getContext("2d")!;
         const drawing = new DrawingUtils(ctx);
@@ -188,7 +189,7 @@ export function HandSkeletonOverlay(props: Props) {
       cancelled = true;
       cancelAnimationFrame(raf);
       landmarker?.close();
-      const stream = videoRef.current?.srcObject as MediaStream | undefined;
+      const stream = videoEl?.srcObject as MediaStream | undefined;
       stream?.getTracks().forEach((t) => t.stop());
       if (props.mode === "camera") props.onStreamReady?.(null);
     };
@@ -206,6 +207,7 @@ export function HandSkeletonOverlay(props: Props) {
           ref={videoRef}
           playsInline
           muted
+          controls={props.mode === "file"}
           className={
             aspect === "auto"
               ? "block w-full"
