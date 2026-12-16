@@ -5,7 +5,7 @@ import { ArrowLeft, Loader2 } from "lucide-react";
 
 import prisma from "@/lib/prisma";
 import { getPublicUrl } from "@/lib/r2";
-import { HandSkeletonOverlay } from "@/components/hand-skeleton-overlay";
+import { SkeletonPlayer } from "@/components/skeleton-player";
 
 async function VideoDetail({ id }: { id: string }) {
   const video = await prisma.video.findUnique({
@@ -28,7 +28,7 @@ async function VideoDetail({ id }: { id: string }) {
           {video.user.name} · {video.createdAt.toLocaleDateString("zh-TW")}
         </p>
       </div>
-      <HandSkeletonOverlay mode="file" src={getPublicUrl(video.videoKey)} />
+      <SkeletonPlayer mode="file" src={getPublicUrl(video.videoKey)} />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { HandSkeletonOverlay } from "@/components/hand-skeleton-overlay";
+import { SkeletonPlayer } from "@/components/skeleton-player";
 import { Button } from "@/components/ui/button";
 
 // Chrome 錄 webm、Safari 錄 mp4，挑一個支援的
@@ -63,7 +63,7 @@ export default function RecordPage() {
   return (
     <main className="mx-auto w-full max-w-3xl p-4 sm:p-6">
       <h1 className="text-lg font-semibold sm:text-xl">即時手指追蹤</h1>
-      <HandSkeletonOverlay
+      <SkeletonPlayer
         mode="camera"
         onStreamReady={(stream) => {
           streamRef.current = stream;
