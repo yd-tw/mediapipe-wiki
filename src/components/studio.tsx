@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { HandSkeletonOverlay } from "@/components/hand-skeleton-overlay";
 import { ConfigPanel } from "@/components/config-panel";
+import { ChatPanel } from "@/components/chat-panel";
 import type { SkeletonConfig } from "@/lib/skeleton-config";
 
 export function Studio({ initialConfig }: { initialConfig: SkeletonConfig }) {
@@ -14,6 +15,7 @@ export function Studio({ initialConfig }: { initialConfig: SkeletonConfig }) {
         <HandSkeletonOverlay mode="camera" config={config} />
         <ConfigPanel config={config} onChange={setConfig} />
       </div>
+      <ChatPanel config={config} onConfig={setConfig} />
     </div>
   );
 }
