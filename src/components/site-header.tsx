@@ -12,9 +12,6 @@ export function SiteHeader() {
           <Link href="/record" className="hover:underline">
             工作室
           </Link>
-          <Link href="/templates" className="hover:underline">
-            模板
-          </Link>
           <UserNav />
         </nav>
       </div>

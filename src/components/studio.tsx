@@ -1,19 +1,22 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { HandSkeletonOverlay } from "@/components/hand-skeleton-overlay";
 import { ConfigPanel } from "@/components/config-panel";
 import { ChatPanel } from "@/components/chat-panel";
+import { PresetSidebar } from "@/components/preset-sidebar";
 import { Button } from "@/components/ui/button";
-import type { SkeletonConfig } from "@/lib/skeleton-config";
+import type { PresetItem } from "@/lib/presets";
+import { DEFAULT_CONFIG } from "@/lib/skeleton-config";
 
 // Chrome 錄 webm、Safari 錄 mp4，挑一個支援的
 const MIME_CANDIDATES = ['video/webm;codecs="vp9"', "video/webm", "video/mp4"];
 
-export function Studio({ initialConfig }: { initialConfig: SkeletonConfig }) {
-  const [config, setConfig] = useState(initialConfig);
-  const [status, setStatus] = useState("");
+type Props = { presets: PresetItem[]; userId: string | null };
+
+export function Studio({ presets, userId }: Props) {
+  const [config, setConfig] = useState(DEFAULT_CONFIG);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const streamRef = useRef<MediaStream | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
@@ -66,26 +69,21 @@ export function Studio({ initialConfig }: { initialConfig: SkeletonConfig }) {
     if (recorderRef.current?.state === "recording") recorderRef.current.stop();
   }
 
-  async function save() {
-    const name = prompt("模板名稱")?.trim();
-    if (!name) return;
-    const res = await fetch("/api/presets", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, config }),
-    });
-    setStatus(
-      res.ok
-        ? `已儲存「${name}」`
-        : res.status === 401
-          ? "請先登入"
-          : "儲存失敗",
-    );
-  }
-
   return (
-    // 左：置中的影片與面板；右：聊天 sidebar（手機版排到下方）
+    // 左：模板列表；中：置中的影片與面板；右：聊天（手機版依序往下排）
     <div className="flex flex-1 flex-col lg:flex-row">
+      <aside className="order-2 h-[50vh] shrink-0 border-t lg:sticky lg:top-14 lg:order-none lg:h-[calc(100vh-3.5rem)] lg:w-64 lg:border-t-0 lg:border-r">
+        <PresetSidebar
+          presets={presets}
+          userId={userId}
+          config={config}
+          selectedId={selectedId}
+          onApply={(p) => {
+            setConfig(p.config);
+            setSelectedId(p.id);
+          }}
+        />
+      </aside>
       <div className="mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-3 p-4 sm:p-6">
         <h1 className="text-lg font-semibold sm:text-xl">即時手指追蹤</h1>
         <HandSkeletonOverlay
@@ -103,13 +101,6 @@ export function Studio({ initialConfig }: { initialConfig: SkeletonConfig }) {
               停止（{seconds} 秒）
             </Button>
           )}
-          <Button variant="outline" onClick={save}>
-            儲存為模板
-          </Button>
-          {status && <span className="text-muted-foreground">{status}</span>}
-          <Link href="/templates/mine" className="text-primary underline">
-            我的模板
-          </Link>
         </div>
         <ConfigPanel config={config} onChange={setConfig} />
         {previewUrl && (
@@ -131,7 +122,7 @@ export function Studio({ initialConfig }: { initialConfig: SkeletonConfig }) {
           </div>
         )}
       </div>
-      <aside className="h-[70vh] shrink-0 border-t lg:sticky lg:top-14 lg:h-[calc(100vh-3.5rem)] lg:w-96 lg:border-t-0 lg:border-l">
+      <aside className="order-3 h-[70vh] shrink-0 border-t lg:sticky lg:top-14 lg:h-[calc(100vh-3.5rem)] lg:w-96 lg:border-t-0 lg:border-l">
         <ChatPanel config={config} onConfig={setConfig} />
       </aside>
     </div>

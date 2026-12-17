@@ -1,25 +1,27 @@
 import { Suspense } from "react";
+import { headers } from "next/headers";
 
+import { auth } from "@/lib/auth";
+import { getPresets } from "@/lib/presets";
 import { Studio } from "@/components/studio";
-import { PageFallback } from "@/components/preset-grid";
-import { getPresetConfig } from "@/lib/presets";
-import { DEFAULT_CONFIG } from "@/lib/skeleton-config";
 
-// 網址帶 ?preset=<id> 就載入該模板
-async function StudioWithPreset({ presetId }: { presetId?: string }) {
-  const config = presetId ? await getPresetConfig(presetId) : null;
-  return <Studio initialConfig={config ?? DEFAULT_CONFIG} />;
+async function StudioWithData() {
+  const [presets, session] = await Promise.all([
+    getPresets(),
+    auth.api.getSession({ headers: await headers() }),
+  ]);
+  return <Studio presets={presets} userId={session?.user.id ?? null} />;
 }
 
-export default function RecordPage({ searchParams }: PageProps<"/record">) {
+export default function RecordPage() {
   return (
     <main className="flex flex-1 flex-col">
-      <Suspense fallback={<PageFallback />}>
-        {searchParams.then(({ preset }) => (
-          <StudioWithPreset
-            presetId={typeof preset === "string" ? preset : undefined}
-          />
-        ))}
+      <Suspense
+        fallback={
+          <p className="text-muted-foreground py-12 text-center">載入中…</p>
+        }
+      >
+        <StudioWithData />
       </Suspense>
     </main>
   );
