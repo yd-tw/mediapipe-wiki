@@ -8,6 +8,14 @@ import type { PresetItem } from "@/lib/presets";
 import type { SkeletonConfig } from "@/lib/skeleton-config";
 import { Button } from "@/components/ui/button";
 import { NameDialog } from "@/components/name-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 export type PresetData = Promise<[PresetItem[], string | null]>;
 
@@ -24,6 +32,7 @@ export function PresetSidebar({ data, config, selectedId, onApply }: Props) {
   const [status, setStatus] = useState("");
   const [saving, setSaving] = useState(false);
   const [renaming, setRenaming] = useState<PresetItem | null>(null);
+  const [deleting, setDeleting] = useState<PresetItem | null>(null);
 
   async function save(name: string) {
     const res = await fetch("/api/presets", {
@@ -51,7 +60,7 @@ export function PresetSidebar({ data, config, selectedId, onApply }: Props) {
   }
 
   async function remove(p: PresetItem) {
-    if (!confirm(`確定刪除「${p.name}」？`)) return;
+    setDeleting(null);
     await fetch(`/api/presets/${p.id}`, { method: "DELETE" });
     router.refresh();
   }
@@ -75,7 +84,7 @@ export function PresetSidebar({ data, config, selectedId, onApply }: Props) {
             selectedId={selectedId}
             onApply={onApply}
             onRename={setRenaming}
-            onRemove={remove}
+            onRemove={setDeleting}
           />
         </Suspense>
       </ul>
@@ -94,6 +103,27 @@ export function PresetSidebar({ data, config, selectedId, onApply }: Props) {
         onClose={() => setRenaming(null)}
         onSubmit={(name) => renaming && rename(renaming, name)}
       />
+      <Dialog open={!!deleting} onOpenChange={(o) => !o && setDeleting(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>刪除模板</DialogTitle>
+            <DialogDescription>
+              確定刪除「{deleting?.name}」？刪除後無法復原。
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDeleting(null)}>
+              取消
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => deleting && remove(deleting)}
+            >
+              刪除
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
