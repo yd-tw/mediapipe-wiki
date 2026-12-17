@@ -40,7 +40,7 @@ export function HandSkeletonOverlay(props: Props) {
   const configRef = useRef(config);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [streamInfo, setStreamInfo] = useState("");
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
 
   useEffect(() => {
     configRef.current = config;
@@ -157,7 +157,7 @@ export function HandSkeletonOverlay(props: Props) {
             if (canvas.width !== video.videoWidth) {
               canvas.width = video.videoWidth;
               canvas.height = video.videoHeight;
-              setStreamInfo(`${video.videoWidth}×${video.videoHeight}`);
+              setSize({ w: video.videoWidth, h: video.videoHeight });
             }
             draw();
           }
@@ -180,38 +180,36 @@ export function HandSkeletonOverlay(props: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const aspect = config.aspect;
+  // 先用 16:9 佔位，拿到影片尺寸後再跟隨原始比例，避免版面跳動
+  const ratio =
+    config.aspect !== "auto"
+      ? config.aspect.replace(":", " / ")
+      : size
+        ? `${size.w} / ${size.h}`
+        : "16 / 9";
   return (
     <div>
-      <div
-        className="relative bg-black"
-        style={
-          aspect === "auto"
-            ? undefined
-            : { aspectRatio: aspect.replace(":", " / ") }
-        }
-      >
+      <div className="relative bg-black" style={{ aspectRatio: ratio }}>
         <video
           ref={videoRef}
           playsInline
           muted
           crossOrigin="anonymous"
           controls={props.mode === "file"}
-          className={
-            aspect === "auto"
-              ? "block w-full"
-              : "absolute inset-0 h-full w-full object-contain"
-          }
+          className="absolute inset-0 h-full w-full object-contain"
         />
         <canvas
           ref={canvasRef}
           className="pointer-events-none absolute inset-0 h-full w-full object-contain"
         />
+        {(!ready || error) && (
+          <p className="absolute inset-0 flex items-center justify-center p-4 text-center text-sm text-white/80">
+            {error ? `初始化失敗：${error}` : "模型載入中…"}
+          </p>
+        )}
       </div>
-      {!ready && !error && <p>模型載入中…</p>}
-      {error && <p className="text-destructive">初始化失敗：{error}</p>}
       <p className="text-muted-foreground mt-1 text-xs">
-        實際串流：{streamInfo || "讀取中…"}
+        實際串流：{size ? `${size.w}×${size.h}` : "讀取中…"}
       </p>
     </div>
   );
