@@ -63,15 +63,18 @@ export function HandSkeletonOverlay(props: Props) {
           minTrackingConfidence: minConfidence,
         });
         if (cancelled) return created.close();
-        landmarkerRef.current?.close();
         landmarkerRef.current = created;
       } catch (e) {
         // TODO: GPU 不行時 fallback CPU（Safari 要測）
-        setError(e instanceof Error ? e.message : String(e));
+        if (!cancelled) setError(e instanceof Error ? e.message : String(e));
       }
     })();
     return () => {
       cancelled = true;
+      if (created && landmarkerRef.current === created) {
+        created.close();
+        landmarkerRef.current = null;
+      }
     };
   }, [numHands, minConfidence]);
 
@@ -133,8 +136,11 @@ export function HandSkeletonOverlay(props: Props) {
     (async () => {
       try {
         if (props.mode === "camera") {
-          video.srcObject =
+          const stream =
             await navigator.mediaDevices.getUserMedia(FULL_HD_CONSTRAINTS);
+          // 開發模式 effect 會跑兩次，第一次已取消就把鏡頭關掉
+          if (cancelled) return stream.getTracks().forEach((t) => t.stop());
+          video.srcObject = stream;
           props.onStreamReady?.(canvas.captureStream(30));
         } else {
           video.src = props.src;
@@ -159,15 +165,14 @@ export function HandSkeletonOverlay(props: Props) {
         };
         loop();
       } catch (e) {
-        setError(e instanceof Error ? e.message : String(e));
+        // 被取消的那次 play() 會被中斷，不算錯
+        if (!cancelled) setError(e instanceof Error ? e.message : String(e));
       }
     })();
 
     return () => {
       cancelled = true;
       cancelAnimationFrame(raf);
-      landmarkerRef.current?.close();
-      landmarkerRef.current = null;
       const stream = video.srcObject as MediaStream | null;
       stream?.getTracks().forEach((t) => t.stop());
       if (props.mode === "camera") props.onStreamReady?.(null);
