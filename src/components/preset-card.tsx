@@ -46,7 +46,7 @@ export function PresetCard({
       </CardContent>
       <CardFooter className="gap-2">
         <Link
-          href={`/studio?preset=${id}`}
+          href={`/record?preset=${id}`}
           className={buttonVariants({ size: "sm" })}
         >
           套用

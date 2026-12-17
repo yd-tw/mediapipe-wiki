@@ -54,7 +54,7 @@ export default async function Home() {
             MediaPipe Wiki
           </Link>
           <nav className="flex items-center gap-4 text-sm">
-            <Link href="/studio" className="hover:underline">
+            <Link href="/record" className="hover:underline">
               工作室
             </Link>
             <Link href="/templates" className="hover:underline">

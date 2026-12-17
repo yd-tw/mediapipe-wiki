@@ -14,7 +14,7 @@ import {
 
 type Props = { config: SkeletonConfig } & (
   | {
-      mode: "camera"; // 即時鏡頭（/record、/studio）
+      mode: "camera"; // 即時鏡頭（/record）
       // 通知錄影頁拿去錄
       onStreamReady?: (stream: MediaStream | null) => void;
     }
