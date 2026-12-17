@@ -13,8 +13,7 @@ async function StudioWithPreset({ presetId }: { presetId?: string }) {
 
 export default function RecordPage({ searchParams }: PageProps<"/record">) {
   return (
-    <main className="mx-auto w-full max-w-7xl p-4 sm:p-6">
-      <h1 className="mb-4 text-lg font-semibold sm:text-xl">即時手指追蹤</h1>
+    <main className="flex flex-1 flex-col">
       <Suspense fallback={<PageFallback />}>
         {searchParams.then(({ preset }) => (
           <StudioWithPreset

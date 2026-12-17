@@ -84,8 +84,10 @@ export function Studio({ initialConfig }: { initialConfig: SkeletonConfig }) {
   }
 
   return (
-    <div className="grid gap-4 lg:grid-cols-3">
-      <div className="flex flex-col gap-3 lg:col-span-2">
+    // 左：置中的影片與面板；右：聊天 sidebar（手機版排到下方）
+    <div className="flex flex-1 flex-col lg:flex-row">
+      <div className="mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-3 p-4 sm:p-6">
+        <h1 className="text-lg font-semibold sm:text-xl">即時手指追蹤</h1>
         <HandSkeletonOverlay
           mode="camera"
           config={config}
@@ -129,7 +131,9 @@ export function Studio({ initialConfig }: { initialConfig: SkeletonConfig }) {
           </div>
         )}
       </div>
-      <ChatPanel config={config} onConfig={setConfig} />
+      <aside className="h-[70vh] shrink-0 border-t lg:sticky lg:top-14 lg:h-[calc(100vh-3.5rem)] lg:w-96 lg:border-t-0 lg:border-l">
+        <ChatPanel config={config} onConfig={setConfig} />
+      </aside>
     </div>
   );
 }
