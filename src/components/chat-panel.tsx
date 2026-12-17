@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Bot, SendHorizontal } from "lucide-react";
+import { SendHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { SkeletonConfig } from "@/lib/skeleton-config";
 
@@ -64,11 +64,6 @@ export function ChatPanel({ config, onConfig }: Props) {
 
   return (
     <div className="bg-card flex h-full flex-col">
-      <div className="flex h-12 shrink-0 items-center gap-2 border-b px-4 text-sm font-medium">
-        <Bot className="size-4" />
-        AI 樣式助手
-      </div>
-
       <div className="flex flex-1 flex-col gap-3 overflow-y-auto p-4 text-sm">
         {messages.length === 0 && (
           <div className="text-muted-foreground mt-auto flex flex-col gap-2">
