@@ -7,6 +7,7 @@ import { Pencil, Plus, Trash2 } from "lucide-react";
 import type { PresetItem } from "@/lib/presets";
 import type { SkeletonConfig } from "@/lib/skeleton-config";
 import { Button } from "@/components/ui/button";
+import { NameDialog } from "@/components/name-dialog";
 
 type Props = {
   presets: PresetItem[];
@@ -26,11 +27,10 @@ export function PresetSidebar({
 }: Props) {
   const router = useRouter();
   const [status, setStatus] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [renaming, setRenaming] = useState<PresetItem | null>(null);
 
-  async function save() {
-    if (!userId) return setStatus("請先登入");
-    const name = prompt("模板名稱")?.trim();
-    if (!name) return;
+  async function save(name: string) {
     const res = await fetch("/api/presets", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -40,9 +40,7 @@ export function PresetSidebar({
     router.refresh();
   }
 
-  async function rename(p: PresetItem) {
-    const name = prompt("新的模板名稱", p.name)?.trim();
-    if (!name) return;
+  async function rename(p: PresetItem, name: string) {
     await fetch(`/api/presets/${p.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -60,7 +58,9 @@ export function PresetSidebar({
   return (
     <div className="bg-card flex h-full flex-col">
       <div className="flex shrink-0 flex-col gap-1 border-b p-3">
-        <Button onClick={save}>
+        <Button
+          onClick={() => (userId ? setSaving(true) : setStatus("請先登入"))}
+        >
           <Plus data-icon="inline-start" />
           儲存目前設定
         </Button>
@@ -111,7 +111,7 @@ export function PresetSidebar({
                     className="text-muted-foreground hover:text-foreground"
                     onClick={(e) => {
                       e.stopPropagation();
-                      rename(p);
+                      setRenaming(p);
                     }}
                   >
                     <Pencil className="size-3.5" />
@@ -133,6 +133,21 @@ export function PresetSidebar({
           </li>
         ))}
       </ul>
+
+      <NameDialog
+        open={saving}
+        title="儲存為模板"
+        onClose={() => setSaving(false)}
+        onSubmit={save}
+      />
+      <NameDialog
+        key={renaming?.id}
+        open={!!renaming}
+        title="重新命名"
+        defaultValue={renaming?.name}
+        onClose={() => setRenaming(null)}
+        onSubmit={(name) => renaming && rename(renaming, name)}
+      />
     </div>
   );
 }
