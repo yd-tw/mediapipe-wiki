@@ -4,17 +4,16 @@ import { useEffect, useRef, useState } from "react";
 import { HandSkeletonOverlay } from "@/components/hand-skeleton-overlay";
 import { ConfigPanel } from "@/components/config-panel";
 import { ChatPanel } from "@/components/chat-panel";
-import { PresetSidebar } from "@/components/preset-sidebar";
+import { PresetSidebar, type PresetData } from "@/components/preset-sidebar";
 import { Button } from "@/components/ui/button";
-import type { PresetItem } from "@/lib/presets";
 import { DEFAULT_CONFIG } from "@/lib/skeleton-config";
 
 // Chrome 錄 webm、Safari 錄 mp4，挑一個支援的
 const MIME_CANDIDATES = ['video/webm;codecs="vp9"', "video/webm", "video/mp4"];
 
-type Props = { presets: PresetItem[]; userId: string | null };
+type Props = { data: PresetData };
 
-export function Studio({ presets, userId }: Props) {
+export function Studio({ data }: Props) {
   const [config, setConfig] = useState(DEFAULT_CONFIG);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -74,8 +73,7 @@ export function Studio({ presets, userId }: Props) {
     <div className="flex flex-1 flex-col lg:flex-row">
       <aside className="order-2 h-[50vh] shrink-0 border-t lg:sticky lg:top-14 lg:order-none lg:h-[calc(100vh-3.5rem)] lg:w-64 lg:border-t-0 lg:border-r">
         <PresetSidebar
-          presets={presets}
-          userId={userId}
+          data={data}
           config={config}
           selectedId={selectedId}
           onApply={(p) => {
