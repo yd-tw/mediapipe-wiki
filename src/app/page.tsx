@@ -53,7 +53,15 @@ export default async function Home() {
           <Link href="/" className="flex items-center gap-2 font-semibold">
             MediaPipe Wiki
           </Link>
-          <UserNav />
+          <nav className="flex items-center gap-4 text-sm">
+            <Link href="/studio" className="hover:underline">
+              工作室
+            </Link>
+            <Link href="/templates" className="hover:underline">
+              模板
+            </Link>
+            <UserNav />
+          </nav>
         </div>
       </header>
 
