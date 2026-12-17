@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { BookOpen, Loader2 } from "lucide-react";
+import { BookOpen, GraduationCap, Loader2 } from "lucide-react";
 
 import { signIn } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
@@ -41,10 +41,10 @@ function GoogleIcon() {
 export default function LoginPage() {
   const [loading, setLoading] = useState(false);
 
-  async function handleGoogle() {
+  async function handleLogin(provider: "google" | "ntou") {
     setLoading(true);
     try {
-      await signIn.social({ provider: "google", callbackURL: "/" });
+      await signIn.social({ provider, callbackURL: "/" });
     } catch {
       setLoading(false);
     }
@@ -63,13 +63,22 @@ export default function LoginPage() {
           <CardTitle className="text-xl">歡迎回來</CardTitle>
           <CardDescription>登入 MediaPipe Wiki 以繼續</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="flex flex-col gap-3">
+          <Button
+            size="lg"
+            className="w-full"
+            disabled={loading}
+            onClick={() => handleLogin("ntou")}
+          >
+            {loading ? <Loader2 className="animate-spin" /> : <GraduationCap />}
+            使用海大帳號登入
+          </Button>
           <Button
             variant="outline"
             size="lg"
             className="w-full"
             disabled={loading}
-            onClick={handleGoogle}
+            onClick={() => handleLogin("google")}
           >
             {loading ? <Loader2 className="animate-spin" /> : <GoogleIcon />}
             使用 Google 帳號登入
