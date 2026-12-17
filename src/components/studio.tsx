@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { PanelLeft, PanelRight } from "lucide-react";
 import { HandSkeletonOverlay } from "@/components/hand-skeleton-overlay";
 import { ConfigPanel } from "@/components/config-panel";
 import { ChatPanel } from "@/components/chat-panel";
@@ -16,6 +17,9 @@ type Props = { data: PresetData };
 export function Studio({ data }: Props) {
   const [config, setConfig] = useState(DEFAULT_CONFIG);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  // 左右側欄開合
+  const [leftOpen, setLeftOpen] = useState(true);
+  const [rightOpen, setRightOpen] = useState(true);
 
   const streamRef = useRef<MediaStream | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
@@ -71,7 +75,9 @@ export function Studio({ data }: Props) {
   return (
     // 左：模板列表；中：置中的影片與面板；右：聊天（手機版依序往下排）
     <div className="flex flex-1 flex-col lg:flex-row">
-      <aside className="order-2 h-[50vh] shrink-0 border-t lg:sticky lg:top-14 lg:order-none lg:h-[calc(100vh-3.5rem)] lg:w-64 lg:border-t-0 lg:border-r">
+      <aside
+        className={`order-2 h-[50vh] shrink-0 ${leftOpen ? "" : "hidden"} border-t lg:sticky lg:top-14 lg:order-none lg:h-[calc(100vh-3.5rem)] lg:w-64 lg:border-t-0 lg:border-r`}
+      >
         <PresetSidebar
           data={data}
           config={config}
@@ -83,7 +89,27 @@ export function Studio({ data }: Props) {
         />
       </aside>
       <div className="mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-3 p-4 sm:p-6">
-        <h1 className="text-lg font-semibold sm:text-xl">即時手指追蹤</h1>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={leftOpen ? "收合模板列表" : "展開模板列表"}
+            onClick={() => setLeftOpen(!leftOpen)}
+          >
+            <PanelLeft />
+          </Button>
+          <h1 className="flex-1 text-center text-lg font-semibold sm:text-xl">
+            即時手指追蹤
+          </h1>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={rightOpen ? "收合聊天" : "展開聊天"}
+            onClick={() => setRightOpen(!rightOpen)}
+          >
+            <PanelRight />
+          </Button>
+        </div>
         <HandSkeletonOverlay
           mode="camera"
           config={config}
@@ -120,7 +146,9 @@ export function Studio({ data }: Props) {
           </div>
         )}
       </div>
-      <aside className="order-3 h-[70vh] shrink-0 border-t lg:sticky lg:top-14 lg:h-[calc(100vh-3.5rem)] lg:w-96 lg:border-t-0 lg:border-l">
+      <aside
+        className={`order-3 h-[70vh] shrink-0 ${rightOpen ? "" : "hidden"} border-t lg:sticky lg:top-14 lg:h-[calc(100vh-3.5rem)] lg:w-96 lg:border-t-0 lg:border-l`}
+      >
         <ChatPanel config={config} onConfig={setConfig} />
       </aside>
     </div>
