@@ -1,5 +1,6 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
+import { genericOAuth } from "better-auth/plugins/generic-oauth";
 import prisma from "@/lib/prisma";
 // import { sendEmail } from "./email";
 
@@ -17,6 +18,22 @@ export const auth = betterAuth({
       clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
     },
   },
+  plugins: [
+    // 海大登入
+    genericOAuth({
+      config: [
+        {
+          providerId: "ntou",
+          discoveryUrl: `${process.env.NTOU_AUTH_ISSUER}/.well-known/openid-configuration`,
+          clientId: process.env.NTOU_AUTH_CLIENT_ID as string,
+          clientSecret: process.env.NTOU_AUTH_CLIENT_SECRET as string,
+          authentication: "basic",
+          scopes: ["openid", "email", "profile"],
+          pkce: true,
+        },
+      ],
+    }),
+  ],
   user: {
     additionalFields: {
       role: {
