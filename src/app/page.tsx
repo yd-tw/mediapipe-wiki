@@ -1,8 +1,6 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { cacheLife } from "next/cache";
 import { connection } from "next/server";
-import { UserNav } from "@/components/user-nav";
 import { Separator } from "@/components/ui/separator";
 import { ProjectCard } from "@/components/project-card";
 import { getProjects } from "@/lib/projects";
@@ -48,15 +46,6 @@ function ProjectListSkeleton() {
 export default async function Home() {
   return (
     <div className="flex flex-1 flex-col">
-      <header className="bg-background/80 sticky top-0 z-10 border-b backdrop-blur">
-        <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between px-4">
-          <Link href="/" className="flex items-center gap-2 font-semibold">
-            MediaPipe Wiki
-          </Link>
-          <UserNav />
-        </div>
-      </header>
-
       <Hero />
 
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-16 px-4 py-20">

@@ -18,6 +18,7 @@ model User {
   sessions      Session[]
   accounts      Account[]
   videos        Video[]
+  presets       Preset[]
 
   role String @default("user")
 
@@ -37,8 +38,8 @@ model Session {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([token])
-  @@map("session")
   @@index([userId])
+  @@map("session")
 }
 
 model Account {
@@ -57,8 +58,8 @@ model Account {
   createdAt             DateTime
   updatedAt             DateTime
 
-  @@map("account")
   @@index([userId])
+  @@map("account")
 }
 
 model Verification {
@@ -69,8 +70,8 @@ model Verification {
   createdAt  DateTime?
   updatedAt  DateTime?
 
-  @@map("verification")
   @@index([identifier])
+  @@map("verification")
 }
 
 model Video {
@@ -83,4 +84,17 @@ model Video {
   user User @relation(fields: [userId], references: [id])
 
   @@map("video")
+}
+
+model Preset {
+  id        String   @id @default(cuid())
+  name      String
+  config    Json
+  userId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("preset")
 }
