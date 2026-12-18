@@ -1,6 +1,8 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
+import { headers } from "next/headers";
+import { auth } from "@/lib/auth";
 import { skeletonConfigSchema } from "@/lib/skeleton-config";
 
 // 透過 Vercel AI Gateway 呼叫 Claude
@@ -22,6 +24,11 @@ const SYSTEM = `你是 MediaPipe 手部骨架樣式助手。使用者會用自�
 顏色一律用 #rrggbb。只是閒聊或問問題時 config 給 null。回覆簡短。`;
 
 export async function POST(request: Request) {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) {
+    return Response.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const { messages, config } = (await request.json()) as {
     messages: Anthropic.MessageParam[];
     config: unknown;

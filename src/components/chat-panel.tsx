@@ -42,6 +42,7 @@ export function ChatPanel({ config, onConfig }: Props) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages: next, config }),
       });
+      if (res.status === 401) throw new Error("請先登入才能使用 AI 助手");
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data: { reply: string; config: SkeletonConfig | null } =
         await res.json();
