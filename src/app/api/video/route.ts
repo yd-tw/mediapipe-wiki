@@ -4,13 +4,13 @@ import prisma from "@/lib/prisma";
 import { getPublicUrl, objectExists } from "@/lib/r2";
 import { headers } from "next/headers";
 
-export async function POST(request: Request) {
+export async function POST(req: Request) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const body = await request.json().catch(() => null);
+  const body = await req.json().catch(() => null);
   const key = body?.key;
   const title = typeof body?.title === "string" ? body.title.trim() : "";
   if (typeof key !== "string" || title === "" || title.length > 100) {
