@@ -33,11 +33,17 @@ export function UserNav() {
         <Upload data-icon="inline-start" />
         上傳
       </Link>
-      <Avatar>
-        {image && <AvatarImage src={image} alt={name} />}
-        <AvatarFallback>{name.slice(0, 1).toUpperCase()}</AvatarFallback>
-      </Avatar>
-      <span className="hidden text-sm font-medium sm:inline">{name}</span>
+      <Link
+        href="/me"
+        aria-label="個人頁面"
+        className="flex items-center gap-2 rounded-lg hover:opacity-80"
+      >
+        <Avatar>
+          {image && <AvatarImage src={image} alt={name} />}
+          <AvatarFallback>{name.slice(0, 1).toUpperCase()}</AvatarFallback>
+        </Avatar>
+        <span className="hidden text-sm font-medium sm:inline">{name}</span>
+      </Link>
       <Button
         variant="ghost"
         size="icon-sm"
