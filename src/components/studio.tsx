@@ -19,8 +19,13 @@ import { DEFAULT_CONFIG } from "@/lib/skeleton-config";
 import { uploadVideo } from "@/lib/upload-video";
 import { getVideoExtension, parseVideoContentType } from "@/lib/video-types";
 
-// Chrome 錄 webm、Safari 錄 mp4，挑一個支援的
-const MIME_CANDIDATES = ['video/webm;codecs="vp9"', "video/webm", "video/mp4"];
+// 優先使用含 Opus 音訊的 WebM；Safari 等瀏覽器則退回支援的格式
+const MIME_CANDIDATES = [
+  "video/webm;codecs=vp9,opus",
+  "video/webm;codecs=vp8,opus",
+  "video/webm",
+  "video/mp4",
+];
 
 type Props = { data: PresetData };
 
@@ -34,9 +39,14 @@ export function Studio({ data }: Props) {
   const [showConfig, setShowConfig] = useState(false);
 
   const streamRef = useRef<MediaStream | null>(null);
+  const micStreamRef = useRef<MediaStream | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<BlobPart[]>([]);
+  const requestingMicRef = useRef(false);
+  const mountedRef = useRef(false);
   const [recording, setRecording] = useState(false);
+  const [requestingMic, setRequestingMic] = useState(false);
+  const [recordingError, setRecordingError] = useState<string | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [fileExt, setFileExt] = useState("webm");
   const [seconds, setSeconds] = useState(0);
@@ -58,41 +68,117 @@ export function Studio({ data }: Props) {
     };
   }, [previewUrl]);
 
-  function startRecording() {
-    const stream = streamRef.current;
-    if (!stream || recorderRef.current?.state === "recording") return;
-    const mimeType = MIME_CANDIDATES.find((m) =>
-      MediaRecorder.isTypeSupported(m),
-    );
-    const recorder = new MediaRecorder(
-      stream,
-      mimeType ? { mimeType } : undefined,
-    );
-    chunksRef.current = [];
-    recorder.ondataavailable = (e) => {
-      if (e.data.size > 0) chunksRef.current.push(e.data);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      const recorder = recorderRef.current;
+      if (recorder && recorder.state !== "inactive") {
+        recorder.ondataavailable = null;
+        recorder.onstop = null;
+        recorder.stop();
+      }
+      micStreamRef.current?.getTracks().forEach((track) => track.stop());
+      micStreamRef.current = null;
     };
-    recorder.onstop = () => {
-      const blob = new Blob(chunksRef.current, { type: recorder.mimeType });
-      setPreviewUrl(URL.createObjectURL(blob));
-      // 留下錄好的檔案本身供上傳；格式去掉 ;codecs=...，只留 video/webm 或 video/mp4
-      const contentType = parseVideoContentType(recorder.mimeType);
-      const ext = contentType ? getVideoExtension(contentType) : "webm";
-      setFileExt(ext);
-      setRecordedFile(
-        new File([blob], `mediapipe-record.${ext}`, {
-          type: contentType ?? recorder.mimeType,
-        }),
+  }, []);
+
+  async function startRecording() {
+    const videoStream = streamRef.current;
+    if (
+      !videoStream
+        ?.getVideoTracks()
+        .some((track) => track.readyState === "live") ||
+      recorderRef.current?.state === "recording" ||
+      requestingMicRef.current
+    ) {
+      return;
+    }
+
+    requestingMicRef.current = true;
+    setRequestingMic(true);
+    setRecordingError(null);
+    let micStream: MediaStream | null = null;
+
+    try {
+      // 只在使用者開始錄影時索取麥克風權限，拒絕麥克風不會影響相機預覽。
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (!mountedRef.current) {
+        micStream.getTracks().forEach((track) => track.stop());
+        micStream = null;
+        return;
+      }
+      const audioTracks = micStream.getAudioTracks();
+      if (audioTracks.length === 0) {
+        throw new Error("沒有取得麥克風音訊，請檢查麥克風裝置後重試。");
+      }
+
+      // 畫布串流保留骨架影像，再加入麥克風音訊軌供 MediaRecorder 一起錄製。
+      const recordingStream = new MediaStream([
+        ...videoStream.getVideoTracks(),
+        ...audioTracks,
+      ]);
+      const mimeType = MIME_CANDIDATES.find((m) =>
+        MediaRecorder.isTypeSupported(m),
       );
-      setRecording(false);
-    };
-    recorder.start(250);
-    recorderRef.current = recorder;
-    setRecordedFile(null);
-    setUploadError(null);
-    setPreviewUrl(null);
-    setSeconds(0);
-    setRecording(true);
+      const recorder = new MediaRecorder(
+        recordingStream,
+        mimeType ? { mimeType } : undefined,
+      );
+      micStreamRef.current = micStream;
+      chunksRef.current = [];
+      recorder.ondataavailable = (e) => {
+        if (e.data.size > 0) chunksRef.current.push(e.data);
+      };
+      recorder.onstop = () => {
+        const blob = new Blob(chunksRef.current, { type: recorder.mimeType });
+        setPreviewUrl(URL.createObjectURL(blob));
+        // 留下錄好的檔案本身供上傳；格式去掉 ;codecs=...，只留 video/webm 或 video/mp4
+        const contentType = parseVideoContentType(recorder.mimeType);
+        const ext = contentType ? getVideoExtension(contentType) : "webm";
+        setFileExt(ext);
+        setRecordedFile(
+          new File([blob], `mediapipe-record.${ext}`, {
+            type: contentType ?? recorder.mimeType,
+          }),
+        );
+        micStreamRef.current?.getTracks().forEach((track) => track.stop());
+        micStreamRef.current = null;
+        setRecording(false);
+      };
+      recorder.start(250);
+      recorderRef.current = recorder;
+      setRecordedFile(null);
+      setUploadError(null);
+      setPreviewUrl(null);
+      setSeconds(0);
+      setRecording(true);
+    } catch (error) {
+      micStream?.getTracks().forEach((track) => track.stop());
+      micStreamRef.current = null;
+      if (mountedRef.current) {
+        if (
+          error instanceof DOMException &&
+          ["NotAllowedError", "PermissionDeniedError"].includes(error.name)
+        ) {
+          setRecordingError(
+            "麥克風權限遭拒，請在瀏覽器網站設定中允許麥克風後重試。",
+          );
+        } else if (
+          error instanceof DOMException &&
+          error.name === "NotFoundError"
+        ) {
+          setRecordingError("找不到可用的麥克風，請確認裝置已連接。");
+        } else {
+          setRecordingError(
+            error instanceof Error ? error.message : "無法啟動錄影，請重試。",
+          );
+        }
+      }
+    } finally {
+      requestingMicRef.current = false;
+      if (mountedRef.current) setRequestingMic(false);
+    }
   }
 
   function stopRecording() {
@@ -167,8 +253,9 @@ export function Studio({ data }: Props) {
         />
         <div className="flex justify-end">
           {!recording ? (
-            <Button onClick={startRecording} size="sm">
-              開始錄影
+            <Button onClick={startRecording} size="sm" disabled={requestingMic}>
+              {requestingMic && <Loader2 className="animate-spin" />}
+              {requestingMic ? "等待麥克風權限…" : "開始錄影"}
             </Button>
           ) : (
             <Button
@@ -180,6 +267,14 @@ export function Studio({ data }: Props) {
             </Button>
           )}
         </div>
+        <p className="text-muted-foreground text-xs">
+          開始錄影時會要求麥克風權限，請允許存取以錄下人聲。
+        </p>
+        {recordingError && (
+          <p role="alert" className="text-destructive text-sm">
+            {recordingError}
+          </p>
+        )}
         <div>
           <Button
             variant="ghost"
