@@ -91,8 +91,16 @@ export function HandSkeletonOverlay(props: Props) {
     const draw = () => {
       const landmarker = landmarkerRef.current;
       const cfg = configRef.current;
+      ctx.save();
+      if (props.mode === "camera") {
+        ctx.translate(canvas.width, 0);
+        ctx.scale(-1, 1);
+      }
       ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-      if (!landmarker) return;
+      if (!landmarker) {
+        ctx.restore();
+        return;
+      }
       // 時間戳要一直變大，不然後面會 throw
       const ts = Math.max(performance.now(), lastTs + 1);
       lastTs = ts;
@@ -131,6 +139,7 @@ export function HandSkeletonOverlay(props: Props) {
           ctx.stroke();
         }
       }
+      ctx.restore();
     };
 
     (async () => {
