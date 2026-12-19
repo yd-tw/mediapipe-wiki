@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth";
 import { getUserVideos } from "@/lib/projects";
+import { MyVideoList } from "@/components/my-video-list";
 
 async function MyProfile() {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -11,17 +12,7 @@ async function MyProfile() {
 
   const videos = await getUserVideos(session.user.id);
 
-  if (videos.length === 0) {
-    return <p className="text-muted-foreground">你還沒有上傳任何影片。</p>;
-  }
-
-  return (
-    <ul className="flex flex-col gap-2">
-      {videos.map((video) => (
-        <li key={video.id}>{video.title}</li>
-      ))}
-    </ul>
-  );
+  return <MyVideoList videos={videos} />;
 }
 
 export default function MePage() {
