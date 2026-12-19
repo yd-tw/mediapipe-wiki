@@ -4,7 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Upload } from "lucide-react";
 
-import { uploadVideo, VIDEO_CONTENT_TYPE } from "@/lib/upload-video";
+import { uploadVideo } from "@/lib/upload-video";
+import { parseVideoContentType, VIDEO_CONTENT_TYPES } from "@/lib/video-types";
 import { Button } from "@/components/ui/button";
 
 const inputClass =
@@ -21,8 +22,8 @@ export function UploadForm() {
     e.preventDefault();
     if (!file || title.trim() === "") return;
 
-    if (file.type !== VIDEO_CONTENT_TYPE) {
-      setError("目前只支援 .webm 影片");
+    if (!parseVideoContentType(file.type)) {
+      setError("目前只支援 .webm 或 .mp4 影片");
       return;
     }
 
@@ -55,11 +56,11 @@ export function UploadForm() {
       </label>
 
       <label className="flex flex-col gap-2 text-sm font-medium">
-        影片（.webm）
+        影片（.webm 或 .mp4）
         <input
           type="file"
           required
-          accept={VIDEO_CONTENT_TYPE}
+          accept={VIDEO_CONTENT_TYPES.join(",")}
           onChange={(e) => setFile(e.target.files?.[0] ?? null)}
           className={inputClass}
           disabled={loading}
