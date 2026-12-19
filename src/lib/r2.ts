@@ -5,6 +5,7 @@ import {
   S3Client,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import type { VideoContentType } from "./video-types";
 
 export const r2 = new S3Client({
   region: "auto",
@@ -18,11 +19,14 @@ export const r2 = new S3Client({
   responseChecksumValidation: "WHEN_REQUIRED",
 });
 
-export async function createUploadUrl(key: string) {
+export async function createUploadUrl(
+  key: string,
+  contentType: VideoContentType,
+) {
   const command = new PutObjectCommand({
     Bucket: process.env.R2_BUCKET!,
     Key: key,
-    ContentType: "video/webm",
+    ContentType: contentType,
   });
   return getSignedUrl(r2, command, { expiresIn: 300 }); // 300 秒，可調
 }

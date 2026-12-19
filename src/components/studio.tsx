@@ -17,6 +17,7 @@ import { PresetSidebar, type PresetData } from "@/components/preset-sidebar";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { DEFAULT_CONFIG } from "@/lib/skeleton-config";
 import { uploadVideo } from "@/lib/upload-video";
+import { getVideoExtension, parseVideoContentType } from "@/lib/video-types";
 
 // Chrome 錄 webm、Safari 錄 mp4，挑一個支援的
 const MIME_CANDIDATES = ['video/webm;codecs="vp9"', "video/webm", "video/mp4"];
@@ -74,12 +75,13 @@ export function Studio({ data }: Props) {
     recorder.onstop = () => {
       const blob = new Blob(chunksRef.current, { type: recorder.mimeType });
       setPreviewUrl(URL.createObjectURL(blob));
-      setFileExt(recorder.mimeType.includes("mp4") ? "mp4" : "webm");
-      // 留下錄好的檔案本身供上傳；webm 正規化掉 ;codecs=...，上傳流程只認純 video/webm
-      const isWebm = recorder.mimeType.includes("webm");
+      // 留下錄好的檔案本身供上傳；格式去掉 ;codecs=...，只留 video/webm 或 video/mp4
+      const contentType = parseVideoContentType(recorder.mimeType);
+      const ext = contentType ? getVideoExtension(contentType) : "webm";
+      setFileExt(ext);
       setRecordedFile(
-        new File([blob], `mediapipe-record.${isWebm ? "webm" : "mp4"}`, {
-          type: isWebm ? "video/webm" : recorder.mimeType,
+        new File([blob], `mediapipe-record.${ext}`, {
+          type: contentType ?? recorder.mimeType,
         }),
       );
       setRecording(false);
@@ -111,6 +113,9 @@ export function Studio({ data }: Props) {
       setUploading(false);
     }
   }
+
+  const canUpload =
+    recordedFile !== null && parseVideoContentType(recordedFile.type) !== null;
 
   return (
     // 左：模板列表；中：置中的影片與面板；右：聊天（手機版依序往下排）
@@ -203,7 +208,7 @@ export function Studio({ data }: Props) {
             />
             <div className="mt-3 flex flex-col gap-2 text-sm">
               {recordedFile &&
-                (recordedFile.type === "video/webm" ? (
+                (canUpload ? (
                   <label className="flex flex-col gap-2 font-medium">
                     影片標題
                     <input
@@ -220,7 +225,7 @@ export function Studio({ data }: Props) {
                 ) : (
                   <p className="text-muted-foreground">
                     目前錄影格式為 {recordedFile.type || "未知格式"}，上傳只支援
-                    WebM，請用 Chrome 錄製後再上傳（下載功能不受影響）。
+                    WebM 或 MP4（下載功能不受影響）。
                   </p>
                 ))}
               {uploadError && (
@@ -237,7 +242,7 @@ export function Studio({ data }: Props) {
                 >
                   下載錄影檔
                 </a>
-                {recordedFile?.type === "video/webm" && (
+                {canUpload && (
                   <Button
                     onClick={handleUpload}
                     disabled={uploading || uploadTitle.trim() === ""}
