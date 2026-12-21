@@ -29,7 +29,11 @@
 | AI       | Vercel AI Gateway（Claude）                               |
 
 ## 系統架構
-![系統架構圖](./arch_pic.png)
+![系統架構圖](./docs/arch_pic.png)
+
+### 海大 OAuth 登入流程
+
+![海大登入流程](./docs/ntou_login_flow.png)
 
 ## 資料模型（Prisma）
 
