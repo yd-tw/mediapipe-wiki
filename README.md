@@ -29,7 +29,7 @@
 | AI       | Vercel AI Gateway（Claude）                               |
 
 ## 系統架構
-![image](https://hackmd.io/_uploads/BJz6F2Ib7e.png)
+![系統架構圖](./arch_pic.png)
 
 ## 資料模型（Prisma）
 
